@@ -1,21 +1,28 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useArtist, useArtistPosts, useSongs } from '@/api/hooks';
+import { useArtist, useArtistPosts, useMe, usePricing, useShows, useSongs } from '@/api/hooks';
 import { Artwork } from '@/components/artwork';
 import { FollowButton } from '@/components/follow-button';
 import { PostItem } from '@/components/post-item';
 import { SubPage } from '@/components/screen';
+import { ShowCard } from '@/components/show-card';
 import { SongRow } from '@/components/song-row';
-import { Loaded, T } from '@/components/ui';
-import { plural } from '@/lib/format';
-import { colors, gutter } from '@/theme';
+import { Button, Loaded, T } from '@/components/ui';
+import { useSignedIn } from '@/lib/actions';
+import { naira, plural } from '@/lib/format';
+import { useColors, gutter } from '@/theme';
 
 export default function ArtistScreen() {
+  const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const artist = useArtist(id);
   const songs = useSongs(id);
   const posts = useArtistPosts(id);
+  const shows = useShows(id);
+  const pricing = usePricing();
+  const isMine = useMe()?.artist?.id === id;
+  const signedIn = useSignedIn();
   return (
     <SubPage>
       <ScrollView contentContainerStyle={styles.content}>
@@ -30,7 +37,21 @@ export default function ArtistScreen() {
                 {a.city}, {plural(a.followers, 'follower')}
               </T>
               <T style={styles.bio}>{a.bio}</T>
-              <FollowButton artist={a} following={a.following} />
+              {!isMine && (
+                <>
+                  <FollowButton artist={a} following={a.following} />
+                  {a.subscribed ? (
+                    <T kind="label" color={colors.accent} style={styles.subscribed}>
+                      You are subscribed
+                    </T>
+                  ) : (
+                    <Button
+                      label={pricing ? `Subscribe, ${naira(pricing.fanSubscriptionMonthlyKobo)} a month` : 'Subscribe'}
+                      onPress={signedIn(() => router.push({ pathname: '/checkout', params: { kind: 'fanSubscription', artistId: id } }))}
+                    />
+                  )}
+                </>
+              )}
             </View>
           )}
         </Loaded>
@@ -44,13 +65,21 @@ export default function ArtistScreen() {
             ))}
           </View>
         )}
+        {!!shows.data?.items.length && (
+          <View style={styles.shows}>
+            <T kind="heading">Shows</T>
+            {shows.data.items.map((show) => (
+              <ShowCard key={show.id} show={show} />
+            ))}
+          </View>
+        )}
         {!!posts.data?.items.length && (
           <View>
             <T kind="heading" style={styles.title}>
               Posts
             </T>
             {posts.data.items.map((post) => (
-              <PostItem key={post.id} post={post} />
+              <PostItem key={post.id} post={post} own={isMine} />
             ))}
           </View>
         )}
@@ -62,6 +91,8 @@ export default function ArtistScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: gutter, paddingBottom: 28, gap: 26 },
   about: { gap: 6 },
+  shows: { gap: 12 },
+  subscribed: { textAlign: 'center', paddingVertical: 10 },
   picture: { marginHorizontal: -gutter, marginBottom: 8 },
   bio: { marginBottom: 10 },
   title: { marginBottom: 8 },

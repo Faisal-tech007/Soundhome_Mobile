@@ -16,6 +16,7 @@ export const plural = (n: number, word: string) => `${shortNumber(n)} ${word}${n
 
 /** Money comes from the API as whole kobo. */
 export function naira(kobo: number): string {
+  if (kobo < 0) return `−${naira(-kobo)}`;
   const rest = kobo % 100;
   return `₦${withCommas((kobo - rest) / 100)}${rest ? `.${String(rest).padStart(2, '0')}` : ''}`;
 }
@@ -32,6 +33,35 @@ export function showTime(iso: string): string {
   const minutes = t.getUTCMinutes();
   const time = `${hour % 12 || 12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
   return `${days[t.getUTCDay()]} ${t.getUTCDate()} ${months[t.getUTCMonth()]}, ${time}`;
+}
+
+/** "12 Jan", in Nigerian time. */
+export function shortDate(iso: string): string {
+  const t = new Date(Date.parse(iso) + 60 * 60_000);
+  return `${t.getUTCDate()} ${months[t.getUTCMonth()]}`;
+}
+
+/** "2026-12" becomes "December". */
+export const monthName = (month: string) =>
+  ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][
+    Number(month.slice(5, 7)) - 1
+  ];
+
+/** "5,000" or "₦5000.50" typed by a person, as kobo. Null when it is not an amount. */
+export function parseNaira(text: string): number | null {
+  const clean = text.replace(/[₦,\s]/g, '');
+  return /^\d{1,10}(\.\d{1,2})?$/.test(clean) ? Math.round(Number(clean) * 100) : null;
+}
+
+/** "29/1/2027" and "19:00" in Nigerian time, as an ISO time. Null when they are not a real date and time. */
+export function parseShowTime(date: string, time: string): string | null {
+  const d = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(date.trim());
+  const t = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+  if (!d || !t) return null;
+  const [dayN, month, year, hour, minute] = [d[1], d[2], d[3], t[1], t[2]].map(Number);
+  const local = new Date(Date.UTC(year, month - 1, dayN, hour, minute));
+  if (local.getUTCDate() !== dayN || local.getUTCMonth() !== month - 1 || hour > 23 || minute > 59) return null;
+  return new Date(local.getTime() - 60 * 60_000).toISOString();
 }
 
 export function timeAgo(iso: string, now = Date.now()): string {

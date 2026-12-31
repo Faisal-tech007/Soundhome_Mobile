@@ -3,11 +3,12 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { clock } from '@/lib/format';
 import { player, usePlayer } from '@/player';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 
 import { T } from './ui';
 
 export function SeekBar() {
+  const colors = useColors();
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration);
   const [width, setWidth] = useState(0);
@@ -37,10 +38,10 @@ export function SeekBar() {
         }}
         onResponderTerminate={() => setDragged(null)}>
         {/* The parts below ignore touches, so locationX is always measured from the start of the bar. */}
-        <View style={styles.track} pointerEvents="none">
-          <View style={[styles.done, { width: `${percent}%` }]} />
+        <View style={[styles.track, { backgroundColor: colors.line }]} pointerEvents="none">
+          <View style={[styles.done, { backgroundColor: colors.accent }, { width: `${percent}%` }]} />
         </View>
-        <View style={[styles.thumb, { left: `${percent}%` }]} pointerEvents="none" />
+        <View style={[styles.thumb, { backgroundColor: colors.accent }, { left: `${percent}%` }]} pointerEvents="none" />
       </View>
       <View style={styles.times}>
         <T kind="small" color={colors.muted}>
@@ -56,8 +57,8 @@ export function SeekBar() {
 
 const styles = StyleSheet.create({
   touch: { height: 36, justifyContent: 'center' },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' },
-  done: { height: 6, backgroundColor: colors.accent },
-  thumb: { position: 'absolute', width: 18, height: 18, borderRadius: 9, marginLeft: -9, backgroundColor: colors.accent },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  done: { height: 6 },
+  thumb: { position: 'absolute', width: 18, height: 18, borderRadius: 9, marginLeft: -9 },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
 });

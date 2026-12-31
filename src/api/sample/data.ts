@@ -1,4 +1,4 @@
-import type { AudioFile } from '../types';
+import type { AudioFile, EarningSource } from '../types';
 import { covers, faces } from './drawings';
 
 // Invented artists, songs, shows and posts. Nobody here is real.
@@ -27,10 +27,10 @@ export const songs: { id: SongId; by: ArtistId; title: string; genre: string; se
 
 export const adAudio: AudioFile = require('@/assets/audio/ad.mp3');
 
-export const shows: { id: string; by: ArtistId; name: string; venue: string; city: string; startsAt: string; fromPriceNaira: number; poster: SongId }[] = [
-  { id: 's1', by: 'kemi', name: 'Rooftop Sundays', venue: 'The Water Tank', city: 'Yaba, Lagos', startsAt: '2027-01-16T18:00:00+01:00', fromPriceNaira: 5000, poster: 'rice' },
-  { id: 's2', by: 'harm', name: 'Dust Season Live', venue: 'Eko Shore Grounds', city: 'Lagos', startsAt: '2027-01-29T20:00:00+01:00', fromPriceNaira: 12000, poster: 'dust' },
-  { id: 's3', by: 'obi', name: 'Highlife by Lantern', venue: 'Coal City Courtyard', city: 'Enugu', startsAt: '2027-02-13T19:00:00+01:00', fromPriceNaira: 4000, poster: 'lantern' },
+export const shows: { id: string; by: ArtistId; name: string; venue: string; city: string; startsAt: string; poster: SongId; tiers: { name: string; naira: number; capacity: number; sold: number }[]; promotedNaira: number }[] = [
+  { id: 's1', by: 'kemi', name: 'Rooftop Sundays', venue: 'The Water Tank', city: 'Yaba, Lagos', startsAt: '2027-01-16T18:00:00+01:00', poster: 'rice', promotedNaira: 0, tiers: [{ name: 'Regular', naira: 5000, capacity: 260, sold: 120 }, { name: 'VIP', naira: 15000, capacity: 40, sold: 12 }] },
+  { id: 's2', by: 'harm', name: 'Dust Season Live', venue: 'Eko Shore Grounds', city: 'Lagos', startsAt: '2027-01-29T20:00:00+01:00', poster: 'dust', promotedNaira: 40000, tiers: [{ name: 'Regular', naira: 12000, capacity: 8500, sold: 5900 }, { name: 'VIP', naira: 45000, capacity: 500, sold: 220 }] },
+  { id: 's3', by: 'obi', name: 'Highlife by Lantern', venue: 'Coal City Courtyard', city: 'Enugu', startsAt: '2027-02-13T19:00:00+01:00', poster: 'lantern', promotedNaira: 0, tiers: [{ name: 'Regular', naira: 4000, capacity: 220, sold: 80 }, { name: 'VIP', naira: 10000, capacity: 30, sold: 8 }] },
 ];
 
 export const posts: { id: string; by: ArtistId; minutesAgo: number; text: string; subscribersOnly?: boolean; likes: number; comments: { author: string; text: string }[]; song?: SongId; show?: string }[] = [
@@ -39,4 +39,34 @@ export const posts: { id: string; by: ArtistId; minutesAgo: number; text: string
   { id: 'p3', by: 'kemi', minutesAgo: 300, text: 'Voice note for you only: the second verse of the next single, sung into my phone at 2 am.', subscribersOnly: true, likes: 47, comments: [{ author: 'Ife', text: 'The harmony at the end!' }] },
   { id: 'p4', by: 'obi', minutesAgo: 480, text: 'New strings, same old guitar. Lantern Street is out for everyone now.', likes: 940, comments: [], song: 'lantern' },
   { id: 'p5', by: 'ebube', minutesAgo: 1440, text: 'It rained during the take so we kept the rain.', likes: 128, comments: [{ author: 'Seyi', text: 'Best decision.' }], song: 'rain' },
+];
+
+/** Guesses, not decisions. The real numbers come from the Accounts service. */
+export const pricing = {
+  premiumMonthlyKobo: 150_000,
+  fanSubscriptionMonthlyKobo: 100_000,
+  premiumPlayKobo: 300,
+  adPlayKobo: 80,
+  streamCutPercent: 30,
+  fanSubscriptionCutPercent: 10,
+  ticketCutPercent: 5,
+  minPromotionKobo: 500_000,
+  adViewKobo: 111,
+  minWithdrawalKobo: 10_000,
+};
+
+/** What Kemi's account starts with. */
+export const kemiEarnings: { source: EarningSource; label: string; daysAgo: number; grossNaira: number; cutNaira: number }[] = [
+  { source: 'tickets', label: 'Rooftop Sundays, 132 tickets', daysAgo: 1, grossNaira: 780_000, cutNaira: 39_000 },
+  { source: 'fanSubscription', label: '84 subscribers', daysAgo: 3, grossNaira: 84_000, cutNaira: 8_400 },
+  { source: 'playsPremium', label: '18,400 plays by paying listeners', daysAgo: 4, grossNaira: 55_200, cutNaira: 16_560 },
+  { source: 'playsAds', label: '61,500 plays by free listeners', daysAgo: 4, grossNaira: 49_200, cutNaira: 14_760 },
+  { source: 'withdrawal', label: 'To First Example Bank, account ending 4021', daysAgo: 11, grossNaira: -400_000, cutNaira: 0 },
+];
+
+/** Invented banks. The real list and codes come from the payment provider. */
+export const banks = [
+  { code: '900', name: 'First Example Bank' },
+  { code: '901', name: 'Sample Trust Bank' },
+  { code: '902', name: 'Test Mobile Bank' },
 ];

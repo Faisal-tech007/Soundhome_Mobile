@@ -11,7 +11,7 @@ import { View } from 'react-native';
 
 import { queryClient } from '@/api/hooks';
 import { AdScreen } from '@/components/ad-screen';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -19,6 +19,7 @@ SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
+  const colors = useColors();
   const [fontsLoaded, fontsFailed] = useFonts({
     Archivo_400Regular,
     Archivo_600SemiBold,

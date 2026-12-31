@@ -1,0 +1,93 @@
+name: Android app
+# Makes an APK that installs on any Android phone, for testing. It is signed with a test key, so it can't go on Google Play.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk soundhome.apk
+      # The same app for the emulator below, which is not an ARM phone.
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk soundhome-emulator.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soundhome-emulator-apk
+          path: soundhome-emulator.apk
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soundhome-apk
+          path: soundhome.apk
+          compression-level: 0
+          retention-days: 30
+
+  # Installs the APK on an emulator, plays a song and checks that nothing crashes.
+  try-it:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: soundhome-emulator-apk
+      - name: Let the emulator use hardware speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          script: bash scripts/try-android.sh soundhome-emulator.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screens
+          path: screens
+
+  # Puts the APK that passed on the Releases page, where a phone can download it directly.
+  publish:
+    needs: try-it
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: soundhome-apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view test-build > /dev/null 2>&1 || gh release create test-build --prerelease --target "$GITHUB_SHA" \
+            --title 'Test app for Android' --notes 'The newest test build of SoundHome, on sample data. Open soundhome.apk on an Android phone to install it.'
+          gh release upload test-build soundhome.apk --clobber

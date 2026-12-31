@@ -3,15 +3,18 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useLikeSong } from '@/api/hooks';
 import type { Song } from '@/api/types';
 import { plural } from '@/lib/format';
-import { player, usePlayer } from '@/player';
-import { colors } from '@/theme';
+import { usePlaySong, useSignedIn } from '@/lib/actions';
+import { usePlayer } from '@/player';
+import { useColors } from '@/theme';
 
 import { Artwork } from './artwork';
 import { Icon } from './icon';
 import { IconButton, T } from './ui';
 
 export function LikeSongButton({ song, size = 22 }: { song: Song; size?: number }) {
+  const colors = useColors();
   const like = useLikeSong();
+  const signedIn = useSignedIn();
   return (
     <IconButton
       icon="heart"
@@ -19,13 +22,15 @@ export function LikeSongButton({ song, size = 22 }: { song: Song; size?: number 
       label={`${song.liked ? 'Unlike' : 'Like'} ${song.title}`}
       filled={song.liked}
       color={song.liked ? colors.accent : colors.muted}
-      onPress={() => like.mutate({ id: song.id, liked: !song.liked })}
+      onPress={signedIn(() => like.mutate({ id: song.id, liked: !song.liked }))}
     />
   );
 }
 
 /** One song. Pressing it plays the list it is in, starting here. */
 export function SongRow({ song, list }: { song: Song; list: Song[] }) {
+  const colors = useColors();
+  const playSong = usePlaySong();
   const isCurrent = usePlayer((s) => s.song?.id === song.id && !s.ad);
   const playing = usePlayer((s) => s.playing) && isCurrent;
   return (
@@ -33,10 +38,9 @@ export function SongRow({ song, list }: { song: Song; list: Song[] }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          song.locked ? `${song.title}, for subscribers first` : `${playing ? 'Pause' : 'Play'} ${song.title} by ${song.artist.name}`
+          song.locked ? `${song.title} by ${song.artist.name}, for subscribers first` : `${playing ? 'Pause' : 'Play'} ${song.title} by ${song.artist.name}`
         }
-        disabled={song.locked}
-        onPress={() => player.playFrom(list, song)}
+        onPress={() => playSong(list, song)}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
         <Artwork url={song.coverUrl} width={52} height={52} radius={8} />
         <View style={styles.words}>

@@ -1,25 +1,29 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type TextProps } from 'react-native';
 
-import { colors, textStyles } from '@/theme';
+import { useColors, textStyles } from '@/theme';
 
 import { Icon, type IconName } from './icon';
 
 type TProps = TextProps & { kind?: keyof typeof textStyles; color?: string };
 
 /** All text in the app, in one of the styles from the theme. */
-export function T({ kind = 'body', color = colors.text, style, ...props }: TProps) {
+export function T({ kind = 'body', color, style, ...props }: TProps) {
+  const colors = useColors();
   const heading = kind === 'title' || kind === 'heading';
-  return <Text accessibilityRole={heading ? 'header' : undefined} {...props} style={[textStyles[kind], { color }, style]} />;
+  return <Text accessibilityRole={heading ? 'header' : undefined} {...props} style={[textStyles[kind], { color: color ?? colors.text }, style]} />;
 }
 
-type ButtonProps = Omit<PressableProps, 'children' | 'style'> & { label: string; look?: 'accent' | 'light' | 'outline'; pill?: boolean };
+type ButtonProps = Omit<PressableProps, 'children' | 'style'> & { label: string; look?: 'accent' | 'light' | 'outline' | 'dark'; pill?: boolean };
 
 export function Button({ label, look = 'accent', pill, ...props }: ButtonProps) {
+  const colors = useColors();
   const [fill, ink] = {
     accent: [colors.accent, colors.onAccent],
     light: [colors.text, colors.background],
     outline: ['transparent', colors.text],
+    // For buttons on an accent-coloured background.
+    dark: [colors.onAccent, colors.accent],
   }[look];
   return (
     <Pressable
@@ -48,7 +52,8 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   filled?: boolean;
 };
 
-export function IconButton({ icon, label, color = colors.text, fill, size = 44, iconSize = 24, filled, ...props }: IconButtonProps) {
+export function IconButton({ icon, label, color, fill, size = 44, iconSize = 24, filled, ...props }: IconButtonProps) {
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,7 +63,7 @@ export function IconButton({ icon, label, color = colors.text, fill, size = 44, 
         styles.center,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: fill, opacity: pressed ? 0.6 : 1 },
       ]}>
-      <Icon name={icon} color={color} size={iconSize} filled={filled} />
+      <Icon name={icon} color={color ?? colors.text} size={iconSize} filled={filled} />
     </Pressable>
   );
 }
@@ -70,6 +75,7 @@ type LoadedProps<D> = {
 
 /** Shows the loading and "could not load" states, so each screen only draws its data. */
 export function Loaded<D>({ query, children }: LoadedProps<D>) {
+  const colors = useColors();
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (!query.isError) return <ActivityIndicator color={colors.accent} style={styles.wait} accessibilityLabel="Loading" />;
   return (

@@ -1,16 +1,20 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
-import { useFeed } from '@/api/hooks';
+import { useFeed, useMe } from '@/api/hooks';
 import type { FeedScope } from '@/api/types';
 import { PostItem } from '@/components/post-item';
 import { TopBar } from '@/components/screen';
 import { Button, Loaded, T } from '@/components/ui';
-import { colors, gutter } from '@/theme';
+import { useColors, gutter } from '@/theme';
 
 export default function FeedScreen() {
+  const colors = useColors();
   const [scope, setScope] = useState<FeedScope>('everyone');
-  const feed = useFeed(scope);
+  const me = useMe();
+  const needsSignIn = scope === 'following' && !me;
+  const feed = useFeed(scope, !needsSignIn);
   const choice = (value: FeedScope, label: string) => (
     <Button
       pill
@@ -21,10 +25,10 @@ export default function FeedScreen() {
     />
   );
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <TopBar />
       <FlatList
-        data={feed.data?.pages.flatMap((p) => p.items) ?? []}
+        data={needsSignIn ? [] : (feed.data?.pages.flatMap((p) => p.items) ?? [])}
         keyExtractor={(post) => post.id}
         renderItem={({ item }) => <PostItem post={item} />}
         contentContainerStyle={styles.content}
@@ -41,7 +45,14 @@ export default function FeedScreen() {
           </View>
         }
         ListEmptyComponent={
-          <Loaded query={feed}>{() => <T color={colors.muted}>Follow an artist to see their posts here.</T>}</Loaded>
+          needsSignIn ? (
+            <View style={styles.header}>
+              <T>Sign in to see posts from the artists you follow.</T>
+              <Button label="Sign in" onPress={() => router.push('/sign-in')} />
+            </View>
+          ) : (
+            <Loaded query={feed}>{() => <T color={colors.muted}>Follow an artist to see their posts here.</T>}</Loaded>
+          )
         }
         ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined}
       />
@@ -50,7 +61,7 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   content: { paddingHorizontal: gutter, paddingTop: 4, paddingBottom: 28 },
   header: { gap: 14, paddingBottom: 14 },
   choices: { flexDirection: 'row', gap: 8 },

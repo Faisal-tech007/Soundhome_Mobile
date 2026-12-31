@@ -9,11 +9,12 @@ import { SeekBar } from '@/components/seek-bar';
 import { LikeSongButton } from '@/components/song-row';
 import { IconButton, T } from '@/components/ui';
 import { player, usePlayer } from '@/player';
-import { colors, gutter } from '@/theme';
+import { useColors, gutter } from '@/theme';
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function PlayerScreen() {
+  const colors = useColors();
   const { top, bottom } = useSafeAreaInsets();
   const current = usePlayer((s) => s.song);
   const playing = usePlayer((s) => s.playing);
@@ -29,7 +30,7 @@ export default function PlayerScreen() {
   const song = songs.data?.items.find((s) => s.id === current.id) ?? current;
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.deep }]}>
       <View style={styles.cover}>
         <Artwork url={song.coverUrl} width="100%" height="100%" />
         <View style={[styles.corner, { top: top + 12, left: 12 }]}>
@@ -74,7 +75,7 @@ export default function PlayerScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  screen: { flex: 1, backgroundColor: colors.deep },
+  screen: { flex: 1 },
   cover: { flex: 1, minHeight: 200 },
   corner: { position: 'absolute' },
   panel: { gap: 16, paddingHorizontal: gutter, paddingTop: 20 },

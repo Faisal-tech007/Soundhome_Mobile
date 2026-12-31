@@ -1,17 +1,19 @@
 import { useFollow } from '@/api/hooks';
 import type { ArtistRef } from '@/api/types';
+import { useSignedIn } from '@/lib/actions';
 
 import { Button } from './ui';
 
 export function FollowButton({ artist, following, pill }: { artist: ArtistRef; following: boolean; pill?: boolean }) {
   const follow = useFollow();
+  const signedIn = useSignedIn();
   return (
     <Button
       pill={pill}
-      look={following || pill ? 'outline' : 'accent'}
+      look="outline"
       label={following ? 'Following' : 'Follow'}
       accessibilityLabel={`${following ? 'Stop following' : 'Follow'} ${artist.name}`}
-      onPress={() => follow.mutate({ id: artist.id, following: !following })}
+      onPress={signedIn(() => follow.mutate({ id: artist.id, following: !following }))}
     />
   );
 }
