@@ -3,7 +3,7 @@ import { StyleSheet, View, type DimensionValue } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { findDrawing } from '@/api/sample/drawings';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 
 import { Icon } from './icon';
 
@@ -11,14 +11,16 @@ type Props = { url: string | null; width: DimensionValue; height: DimensionValue
 
 /** A cover, poster or photo, cropped to fill its box. */
 export function Artwork({ url, width, height, radius = 0 }: Props) {
+  const colors = useColors();
   return (
-    <View style={[styles.box, { width, height, borderRadius: radius }]} aria-hidden>
+    <View style={[styles.box, { backgroundColor: colors.card }, { width, height, borderRadius: radius }]} aria-hidden>
       <Picture url={url} />
     </View>
   );
 }
 
 function Picture({ url }: { url: string | null }) {
+  const colors = useColors();
   const drawing = url?.startsWith('sample:') ? findDrawing(url) : undefined;
   if (drawing) {
     return (
@@ -36,5 +38,5 @@ function Picture({ url }: { url: string | null }) {
 }
 
 const styles = StyleSheet.create({
-  box: { overflow: 'hidden', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  box: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 });

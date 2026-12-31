@@ -1,24 +1,35 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { naira, showTime } from '@/lib/format';
 import { player, usePlayer } from '@/player';
-import { colors, gutter } from '@/theme';
+import { useColors, gutter } from '@/theme';
 
 import { Artwork } from './artwork';
-import { IconButton, T } from './ui';
+import { Button, IconButton, T } from './ui';
 
-/** Covers the app while an ad plays. The X stops listening altogether; it does not skip the ad. */
+/**
+ * Covers the app while an ad plays. The X stops listening altogether; it does not skip the ad.
+ * Opening the show or Premium moves the ad to the small bar, where it keeps playing.
+ */
 export function AdScreen() {
+  const colors = useColors();
   const ad = usePlayer((s) => s.ad);
   const song = usePlayer((s) => s.song);
   const playing = usePlayer((s) => s.playing);
   const left = usePlayer((s) => Math.max(0, Math.ceil(s.duration - s.position)));
   const { top, bottom } = useSafeAreaInsets();
-  if (!ad || !song) return null;
+  const [shrunk, setShrunk] = useState('');
+  if (!ad || !song || shrunk === ad.id) return null;
+  const open = (go: () => void) => () => {
+    setShrunk(ad.id);
+    go();
+  };
   const { show } = ad;
   return (
-    <View style={[StyleSheet.absoluteFill, styles.screen, { paddingTop: top }]} accessibilityViewIsModal>
+    <View style={[StyleSheet.absoluteFill, styles.screen, { backgroundColor: colors.accent }, { paddingTop: top }]} accessibilityViewIsModal>
       <View style={styles.top}>
         <T kind="strong" color={colors.onAccent} style={styles.fill} numberOfLines={1}>
           Ad. {song.title} plays in {left}
@@ -46,6 +57,8 @@ export function AdScreen() {
             {showTime(show.startsAt)}, {show.venue}. Tickets from {naira(show.fromPriceKobo)}.
           </T>
         )}
+        {show && <Button look="dark" label="See tickets" onPress={open(() => router.push({ pathname: '/show/[id]', params: { id: show.id } }))} />}
+        <Button look="dark" label="Go ad-free" onPress={open(() => router.push({ pathname: '/checkout', params: { kind: 'premium' } }))} />
       </View>
     </View>
   );
@@ -53,7 +66,7 @@ export function AdScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  screen: { backgroundColor: colors.accent },
+  screen: {},
   top: { flexDirection: 'row', alignItems: 'center', paddingLeft: gutter, paddingRight: 8, minHeight: 56 },
   words: { paddingHorizontal: gutter, paddingTop: 22, gap: 10 },
   name: { fontSize: 36, lineHeight: 40 },

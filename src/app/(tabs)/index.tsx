@@ -8,10 +8,12 @@ import { Artwork } from '@/components/artwork';
 import { TabPage } from '@/components/screen';
 import { SongRow } from '@/components/song-row';
 import { IconButton, Loaded, T } from '@/components/ui';
-import { player, usePlayer } from '@/player';
-import { colors, fonts, gutter } from '@/theme';
+import { usePlaySong } from '@/lib/actions';
+import { usePlayer } from '@/player';
+import { useColors, fonts, gutter } from '@/theme';
 
 export default function ListenScreen() {
+  const colors = useColors();
   const [text, setText] = useState('');
   const query = text.trim();
   return (
@@ -25,7 +27,7 @@ export default function ListenScreen() {
         autoCorrect={false}
         returnKeyType="search"
         clearButtonMode="while-editing"
-        style={styles.search}
+        style={[styles.search, { borderColor: colors.edge, color: colors.text }]}
       />
       {query ? <Results query={query} /> : <Browse />}
     </TabPage>
@@ -52,9 +54,11 @@ function Browse() {
 }
 
 function Featured({ song, list }: { song: Song; list: Song[] }) {
+  const colors = useColors();
+  const playSong = usePlaySong();
   const playing = usePlayer((s) => s.playing && !s.ad && s.song?.id === song.id);
   return (
-    <View style={styles.featured}>
+    <View style={[styles.featured, { backgroundColor: colors.deep }]}>
       <Artwork url={song.coverUrl} width="100%" height={270} />
       <View style={styles.featuredBar}>
         <View style={styles.featuredWords}>
@@ -68,7 +72,7 @@ function Featured({ song, list }: { song: Song; list: Song[] }) {
           iconSize={28}
           color={colors.onAccent}
           fill={colors.accent}
-          onPress={() => player.playFrom(list, song)}
+          onPress={() => playSong(list, song)}
         />
       </View>
     </View>
@@ -110,12 +114,11 @@ function Songs({ songs }: { songs: Song[] }) {
 
 const styles = StyleSheet.create({
   search: {
-    minHeight: 50, paddingHorizontal: 14, borderWidth: 1.5, borderColor: colors.edge, borderRadius: 12,
-    color: colors.text, fontFamily: fonts.body, fontSize: 16,
+    minHeight: 50, paddingHorizontal: 14, borderWidth: 1.5, borderRadius: 12, fontFamily: fonts.body, fontSize: 16,
   },
   section: { gap: 12 },
   songsTitle: { marginBottom: 6 },
-  featured: { marginHorizontal: -gutter, marginTop: -6, backgroundColor: colors.deep },
+  featured: { marginHorizontal: -gutter, marginTop: -6 },
   featuredBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: gutter, paddingVertical: 16 },
   featuredWords: { flex: 1, gap: 4 },
 });
