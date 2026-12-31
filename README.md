@@ -29,13 +29,13 @@ Then, on your phone, install **Expo Go** and scan the QR code. On iPhone, also s
 Expo Go and in the terminal (`npx expo login`). The phone and computer must be on the same Wi-Fi.
 
 This app uses Expo SDK 58. If Expo Go says it doesn't support that version, make a
-[development build](https://docs.expo.dev/develop/development-builds/introduction/) instead. On iPhone that needs a paid
-Apple Developer account.
+[development build](https://docs.expo.dev/develop/development-builds/introduction/) instead. On iPhone that
+needs a Mac with Xcode. A free Apple ID is enough, but the app then stops opening after 7 days until you install it again.
 
 Press `w` in the terminal to open the app in a browser instead.
 
-To install the app on an Android phone without a computer, use the APK that GitHub builds: open the newest
-**Android app** run under Actions and download `soundhome-apk`. It is signed with a test key, so it can't go on Google Play.
+To install the app on an Android phone without a computer, open the
+[test build](https://github.com/Faisal-tech007/Soundhome_Mobile/releases/tag/test-build) on the phone and tap `soundhome.apk`. GitHub makes it after each push that passes a try-out on an emulator. It is signed with a test key, so it can't go on Google Play.
 
 Expo Go is for trying the app out. Lock screen controls and background play need a
 [development build](https://docs.expo.dev/develop/development-builds/introduction/) to test properly.
