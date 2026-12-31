@@ -12,6 +12,7 @@
       "supportsTablet": false
     },
     "android": {
+      "package": "com.soundhome.app",
       "adaptiveIcon": {
         "backgroundColor": "#1B1025",
         "foregroundImage": "./assets/images/android-foreground.png",
