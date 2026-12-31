@@ -28,6 +28,10 @@ npm start
 Then, on your phone, install **Expo Go** and scan the QR code. On iPhone, also sign in to the same free Expo account in
 Expo Go and in the terminal (`npx expo login`). The phone and computer must be on the same Wi-Fi.
 
+This app uses Expo SDK 58. If Expo Go says it doesn't support that version, make a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/) instead. On iPhone that needs a paid
+Apple Developer account.
+
 Press `w` in the terminal to open the app in a browser instead.
 
 To install the app on an Android phone without a computer, use the APK that GitHub builds: open the newest
